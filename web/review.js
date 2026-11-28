@@ -226,14 +226,14 @@ function rvDetail(g) {
     }
     html += `</div>`;
   }
-  return `<div class="rv-detail-in">${html}<div class="m-meta">Double-click the item for galaxy-wide market prices.</div></div>`;
+  return `<div class="rv-detail-in">${html}<div class="m-meta">Right-click any item for its info; double-click for galaxy-wide market prices.</div></div>`;
 }
 
 function rvShipList(shipId) {
   const items = ReviewCore.shipContents(rv.snap, shipId);
   if (!items.length) return `<div class="m-meta">Empty: nothing fitted or carried.</div>`;
   return `<table class="h-tab rv-ship"><tr><th>item</th><th>qty</th><th></th></tr>` +
-    items.map(i => `<tr><td>${esc(i.name)}</td><td>${i.qty.toLocaleString()}</td><td class="m-meta">${i.where === "fitted" ? "fitted" : i.where === "drones" ? "drone bay" : "hold"}</td></tr>`).join("") + `</table>`;
+    items.map(i => `<tr class="rv-info" data-key="${i.key}"><td>${esc(i.name)}</td><td>${i.qty.toLocaleString()}</td><td class="m-meta">${i.where === "fitted" ? "fitted" : i.where === "drones" ? "drone bay" : "hold"}</td></tr>`).join("") + `</table>`;
 }
 
 function rvSetPick(key, patch) {
@@ -292,6 +292,15 @@ async function rvMarket(g) {
     rvEl("mItem").value = g.name;
     runMarketSearch();
   };
+}
+
+function rvInfo(key) {
+  const g = rv.items.find(x => x.key === key);
+  const t = rv.snap.types[key] || [];
+  rvEl("rvModal").hidden = false;
+  ItemInfo.render(rvEl("rvModalBody"), +String(key).replace("c", ""), {
+    bpc: /c$/.test(key), est: t[2] || 0, buy: t[3] || 0, count: g ? g.total : undefined, left: g ? g.left : undefined,
+    onMarket: g ? () => rvMarket(g) : null });
 }
 
 /* ---- submit, like a contract: review, then confirm ------------------------------ */
@@ -656,6 +665,13 @@ function wireReview() {
     clearTimeout(clickTimer);
     const g = rv.items.find(x => x.key === tr.dataset.key);
     if (g) rvMarket(g);
+  });
+  /* right-click: the item's info, like Show Info in the game */
+  rows.addEventListener("contextmenu", e => {
+    const tr = e.target.closest("tr.rv-info, tr.rv-row");
+    if (!tr || e.target.closest("input, select")) return;
+    e.preventDefault();
+    rvInfo(tr.dataset.key);
   });
   rows.addEventListener("change", e => {
     const tr = e.target.closest("tr.rv-row");

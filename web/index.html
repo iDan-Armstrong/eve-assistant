@@ -501,6 +501,20 @@
   .rv-mk { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .rv-agree { display: block; margin: 8px 0; }
   #rvNote { width: 100%; box-sizing: border-box; }
+  .rv-info { cursor: context-menu; }
+  .ii-head { display: flex; gap: 16px; align-items: flex-start; }
+  .ii-head img { border: 1px solid var(--panel-edge); border-radius: 3px; background: #05080e; flex-shrink: 0; }
+  .ii-head h3 { margin: 0 0 4px; }
+  .ii-basics { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+  .ii-tabs { display: flex; gap: 6px; margin: 14px 0 8px; align-items: center; }
+  .ii-tabs button[data-ii] { background: none; border: 1px solid var(--panel-edge); color: var(--ink-dim); padding: 4px 12px; border-radius: 3px; cursor: pointer; font: inherit; }
+  .ii-tabs button[aria-pressed="true"] { color: var(--ink); background: rgba(40,70,110,.35); border-color: #3c6a9a; }
+  .ii-tabs .pl-link { margin-left: auto; }
+  .ii-pane { max-height: 55vh; overflow: auto; line-height: 1.55; }
+  .ii-pane p { margin: 0 0 8px; }
+  .ii-attr td:last-child { text-align: right; white-space: nowrap; }
+  .ii-attr { width: 100%; }
+  .ii-skills { padding-left: 18px; }
   @media (max-width: 800px) { .rv-mk { grid-template-columns: 1fr; } .rv-table th:nth-child(3), .rv-table td:nth-child(3) { display: none; } }
 
   /* ---- mission planner ---------------------------------------------- */
@@ -1104,7 +1118,7 @@
         <label><input type="checkbox" id="rvHideSet" checked> hide items already decided</label>
         <span class="m-meta" id="rvCount"></span>
       </div>
-      <div class="rv-hint m-meta">Click an item for where it is (and what each ship holding it carries). Double-click for galaxy-wide market prices.
+      <div class="rv-hint m-meta">Click an item for where it is (and what each ship holding it carries). Right-click for its info, like Show Info in game. Double-click for galaxy-wide market prices.
         Pick a recommendation and how many; nothing is sent until you review and submit.</div>
       <div class="rv-table-wrap">
         <table class="rv-table"><thead><tr><th>item</th><th class="num">count</th><th class="num">est. each</th><th class="num">est. total</th>
@@ -2600,6 +2614,7 @@ boot().catch(err => {
 <script src="traffic.js"></script>
 <script src="md_core.js"></script>
 <script src="planner.js"></script>
+<script src="iteminfo.js"></script>
 <script src="review_core.js"></script>
 <script src="review.js"></script>
 <script src="tools.js"></script>
