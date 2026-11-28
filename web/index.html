@@ -437,6 +437,72 @@
     color: var(--ink); font: inherit; font-size: 12px; padding: 5px; cursor: pointer; }
   .route .r-pilot button:hover { background: #1b2a44; }
 
+  /* ---- asset review (full screen) ------------------------------------ */
+  #review { position: fixed; inset: 0; z-index: 2500; background: #080c14; color: var(--ink); display: flex; flex-direction: column; font-size: 13px; }
+  #review[hidden] { display: none; }
+  body.rv-on { overflow: hidden; }
+  .rv-head { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--panel-edge); }
+  .rv-title { font-weight: 600; letter-spacing: .12em; display: flex; gap: 10px; align-items: center; }
+  .rv-who { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .rv-who select, .rv-tools select, .rv-tools input, #review input, #review select { background: rgba(13,19,31,.9); color: var(--ink); border: 1px solid var(--panel-edge); border-radius: 3px; padding: 4px 6px; font: inherit; }
+  #rvClose, #rvModalClose { background: none; border: 0; color: var(--ink-dim); font-size: 16px; cursor: pointer; }
+  .rv-badge { font-size: 11px; letter-spacing: .04em; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--panel-edge); color: var(--ink-dim); font-weight: 400; }
+  .rv-badge.test { border-color: #b8862a; color: #f0c46c; }
+  .rv-badge.on { border-color: #2f8f58; color: #7fe0a0; }
+  .rv-owner { display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: rgba(184,134,42,.08); border-bottom: 1px solid #4a3a1a; flex-wrap: wrap; }
+  .rv-msg { padding: 40px 16px; max-width: 640px; margin: 0 auto; line-height: 1.7; }
+  .rv-msg.bad { color: #ff8f7a; }
+  .rv-main { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .rv-tabs { display: flex; gap: 6px; align-items: center; padding: 8px 16px 0; flex-wrap: wrap; }
+  .rv-tabs button { background: none; border: 1px solid var(--panel-edge); color: var(--ink-dim); padding: 5px 12px; border-radius: 3px 3px 0 0; cursor: pointer; font: inherit; }
+  .rv-tabs button[aria-pressed="true"] { color: var(--ink); background: rgba(40,70,110,.35); border-color: #3c6a9a; }
+  .rv-tabs .m-meta { margin-left: auto; }
+  .rv-items { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 0 16px; }
+  .rv-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0 6px; }
+  .rv-tools #rvText { width: 220px; }
+  .rv-tools #rvMin { width: 80px; }
+  #rvDir { background: none; border: 1px solid var(--panel-edge); color: var(--ink); border-radius: 3px; cursor: pointer; }
+  .rv-hint { padding-bottom: 6px; }
+  .rv-table-wrap { flex: 1 1 auto; overflow: auto; border: 1px solid var(--panel-edge); border-radius: 3px; }
+  .rv-table { width: 100%; border-collapse: collapse; }
+  .rv-table th { position: sticky; top: 0; background: #0f1624; text-align: left; padding: 6px 8px; font-weight: 500; color: var(--ink-dim); z-index: 1; }
+  .rv-table td { padding: 5px 8px; border-top: 1px solid rgba(255,255,255,.05); vertical-align: middle; }
+  .rv-table .num { text-align: right; white-space: nowrap; }
+  .rv-row { cursor: pointer; user-select: none; }
+  .rv-row:hover { background: rgba(60,106,154,.12); }
+  .rv-row.open { background: rgba(60,106,154,.18); }
+  .rv-row.picked { background: rgba(47,143,88,.14); }
+  .rv-row.done { opacity: .5; }
+  .rv-name { font-weight: 500; }
+  .rv-tag { font-size: 10px; border: 1px solid var(--panel-edge); border-radius: 8px; padding: 0 5px; color: var(--ink-dim); }
+  .rv-ctl { cursor: default; white-space: nowrap; }
+  .rv-qty { width: 80px; } .rv-price { width: 110px; }
+  .rv-detail td { background: rgba(10,16,26,.9); }
+  .rv-detail-in { padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .rv-sys { border-left: 2px solid #3c6a9a; padding-left: 10px; }
+  .rv-place { margin: 4px 0 0 8px; }
+  .rv-place ul { margin: 2px 0 0; padding-left: 18px; }
+  .rv-ship { margin: 4px 0 6px; font-size: 12px; }
+  .rv-sec { font-weight: 600; }
+  #rvMore { margin: 8px; }
+  .rv-side { flex: 1 1 auto; overflow: auto; padding: 12px 16px; }
+  .rv-side .h-grid { max-width: 520px; }
+  .rv-subm { border: 1px solid var(--panel-edge); border-radius: 3px; padding: 8px 10px; margin-bottom: 10px; }
+  .rv-subm.test { border-style: dashed; }
+  .rv-subm .pl-bar .pl-link:last-child { margin-left: auto; }
+  .rv-ship-tip { margin: 4px 0; }
+  .rv-buyer { border: 1px solid var(--panel-edge); border-radius: 3px; padding: 6px 10px; margin-bottom: 10px; }
+  .rv-tray { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--panel-edge); background: #0c1220; }
+  .rv-tray #rvReviewBtn { margin-left: auto; }
+  .rv-modal { position: fixed; inset: 0; z-index: 2600; background: rgba(0,0,0,.6); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
+  .rv-modal[hidden] { display: none; }
+  .rv-modal-in { position: relative; background: #0d1422; border: 1px solid var(--panel-edge); border-radius: 4px; padding: 16px 20px; width: min(980px, 100%); }
+  #rvModalClose { position: absolute; top: 10px; right: 12px; }
+  .rv-mk { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rv-agree { display: block; margin: 8px 0; }
+  #rvNote { width: 100%; box-sizing: border-box; }
+  @media (max-width: 800px) { .rv-mk { grid-template-columns: 1fr; } .rv-table th:nth-child(3), .rv-table td:nth-child(3) { display: none; } }
+
   /* ---- mission planner ---------------------------------------------- */
   #planner { width: 560px; max-height: calc(100vh - var(--header-h, 56px) - 40px); overflow: hidden; }
   #planner > * { flex-shrink: 0; }
@@ -781,6 +847,7 @@
       <button data-tool="traffic"><b>Traffic and activity</b><span>Lowsec jumps and kills by the hour; wormhole kills and residents</span></button>
       <div class="tm-group">Org</div>
       <button data-tool="planner"><b>Mission planner</b><span>Plan a mission with Claude, shared with your org</span></button>
+      <button data-tool="review" hidden><b>Asset review</b><span>Daniel's assets: recommend what to keep, sell or move, or make an offer</span></button>
     </div>
   </div>
   <!-- the old one-click buttons stay in the page for the panels' own state, hidden: Tools opens everything -->
@@ -999,6 +1066,57 @@
     Jumps per day and kills per week are averages over the hours recorded. Which belts carry which ore follows the published spawn rules by security and empire.</div>
   <div class="r-note t-wh" hidden>CCP publishes no jumps or NPC kills for wormhole space, so this is built from killmails: ships, pods and structures destroyed,
     from the daily EVE Ref archives (about a day behind). The corporations that lose ships in a system are often the people who live there.</div>
+</section>
+
+<section id="review" hidden aria-label="Asset review">
+  <header class="rv-head">
+    <div class="rv-title">ASSET REVIEW <span class="rv-badge" id="rvStage"></span></div>
+    <div class="rv-who"><span id="rvMe"></span><select id="rvWho" hidden aria-label="Signed in as"></select>
+      <button class="pl-link" id="rvLogin" hidden>Log in another character</button>
+      <button id="rvClose" aria-label="Close asset review">✕</button></div>
+  </header>
+  <div class="rv-owner" id="rvOwnerBar" hidden>
+    <b>Owner</b>
+    <button class="h-go" id="rvSnapBtn">Take new snapshot</button>
+    <button class="h-go" id="rvLiveBtn">Open review to friends</button>
+    <button class="pl-link" id="rvClearTests">Clear my test submissions</button>
+    <span class="m-meta" id="rvOwnerMsg"></span>
+  </div>
+  <div class="rv-msg" id="rvMsg" hidden></div>
+  <div class="rv-main" id="rvMain" hidden>
+    <nav class="rv-tabs">
+      <button data-rvtab="items" aria-pressed="true">Items</button>
+      <button data-rvtab="mine">My submissions</button>
+      <button data-rvtab="all" id="rvTabAll" hidden>All submissions</button>
+      <button data-rvtab="plan" id="rvTabPlan" hidden>Clean-up plan</button>
+      <span class="m-meta" id="rvSnapInfo"></span>
+    </nav>
+    <div id="rvItems" class="rv-items">
+      <div class="rv-tools">
+        <input type="search" id="rvText" placeholder="Search items">
+        <select id="rvCat" aria-label="Kind of item"></select>
+        <select id="rvPlace" aria-label="Location"></select>
+        <select id="rvPilot" aria-label="Pilot"></select>
+        <label>min value <input type="number" id="rvMin" min="0" step="any" placeholder="M ISK"></label>
+        <label>sort <select id="rvSort"><option value="value">total value</option><option value="each">value each</option>
+          <option value="count">count</option><option value="volume">volume</option><option value="name">name</option><option value="location">location</option></select></label>
+        <button id="rvDir" data-dir="desc" aria-label="Sort direction">▼</button>
+        <label><input type="checkbox" id="rvHideSet" checked> hide items already decided</label>
+        <span class="m-meta" id="rvCount"></span>
+      </div>
+      <div class="rv-hint m-meta">Click an item for where it is (and what each ship holding it carries). Double-click for galaxy-wide market prices.
+        Pick a recommendation and how many; nothing is sent until you review and submit.</div>
+      <div class="rv-table-wrap">
+        <table class="rv-table"><thead><tr><th>item</th><th class="num">count</th><th class="num">est. each</th><th class="num">est. total</th>
+          <th>location</th><th>recommendation</th><th>how many</th><th>offer</th></tr></thead><tbody id="rvRows"></tbody></table>
+        <button class="pl-link" id="rvMore" hidden></button>
+      </div>
+    </div>
+    <div id="rvSide" class="rv-side" hidden></div>
+    <footer class="rv-tray"><span id="rvTrayText"></span><button class="pl-link" id="rvClearPicks" hidden>Clear picks</button>
+      <button class="h-go" id="rvReviewBtn" disabled>Review and submit</button></footer>
+  </div>
+  <div class="rv-modal" id="rvModal" hidden><div class="rv-modal-in"><button id="rvModalClose" aria-label="Close">✕</button><div id="rvModalBody"></div></div></div>
 </section>
 
 <section class="route bpo" id="planner" hidden aria-label="Mission planner">
@@ -2482,6 +2600,8 @@ boot().catch(err => {
 <script src="traffic.js"></script>
 <script src="md_core.js"></script>
 <script src="planner.js"></script>
+<script src="review_core.js"></script>
+<script src="review.js"></script>
 <script src="tools.js"></script>
 <script src="shelf.js"></script>
 <script src="fit.js"></script>

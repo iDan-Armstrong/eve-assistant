@@ -21,6 +21,11 @@ PLANNER_ORGS = "1h1n1b1550"
 PLANNER_LIVE = "0"
 PLANNER_MODEL = "claude-sonnet-5-5"
 PLANNER_DAILY = "40"
+# Asset Review (worker/review.js): owners' character ids (Varg Soth, Serving Purpose);
+# "test" = only the owners get in, "open" = friends get in with the password, which is
+# the Worker secret REVIEW_PASSWORD, set in the Cloudflare dashboard, never in this file.
+REVIEW_OWNERS = "1532501641,2005781555"
+REVIEW_STAGE = "test"
 
 [[kv_namespaces]]
 binding = "SIGHTINGS"

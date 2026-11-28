@@ -18,6 +18,7 @@
   const WAYPOINT_GAP_MS = 1500;   /* between autopilot waypoints */
   const WAYPOINT_MAX = 25;
   const STORE = "atlas.pilots";
+  const REVIEWERS = "atlas.reviewers";   /* scope-free logins for the Asset Review only */
   const PENDING = "atlas.sso.pending";
   const SCOPES = [
     "publicData",
@@ -43,11 +44,11 @@
      both pages share this origin's localStorage, so the login is shared too. */
   const redirectUri = () => EveSSO.redirectUri || location.origin + location.pathname;
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+  function load(key = STORE) {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
   }
-  function save(pilots) {
-    try { localStorage.setItem(STORE, JSON.stringify(pilots)); } catch { /* private mode */ }
+  function save(pilots, key = STORE) {
+    try { localStorage.setItem(key, JSON.stringify(pilots)); } catch { /* private mode */ }
   }
   /* the access token is a JWT; its payload names the character */
   function claims(jwt) {
@@ -64,17 +65,17 @@
     if (!resp.ok) throw new Error(`token request failed: ${resp.status}`);
     return resp.json();
   }
-  function store(tok) {
+  function store(tok, key = STORE) {
     const c = claims(tok.access_token);
     const id = +String(c.sub).split(":").pop();
-    const pilots = load();
+    const pilots = load(key);
     pilots[id] = {
       id, name: c.name,
       access: tok.access_token, refresh: tok.refresh_token,
       expires: Date.now() + (tok.expires_in || 1199) * 1000,
       scopes: [].concat(c.scp || []),
     };
-    save(pilots);
+    save(pilots, key);
     return pilots[id];
   }
 
@@ -94,11 +95,12 @@
         new TextEncoder().encode(verifier)));
       const here = location.origin + location.pathname;
       sessionStorage.setItem(PENDING, JSON.stringify({ verifier, state, back: location.hash,
-                                                       collector: !!opts.collector,
+                                                       collector: !!opts.collector, reviewer: !!opts.reviewer,
                                                        returnTo: here !== redirectUri() ? location.href : null }));
       location.assign(`${LOGIN}/v2/oauth/authorize?` + new URLSearchParams({
         response_type: "code", redirect_uri: redirectUri(), client_id: EveSSO.clientId,
-        scope: [...SCOPES, ...extra].join(" "), state,
+        /* a reviewer login asks CCP for nothing but the character's name */
+        scope: opts.reviewer ? "publicData" : [...SCOPES, ...extra].join(" "), state,
         code_challenge: challenge, code_challenge_method: "S256",
       }));
     },
@@ -122,7 +124,7 @@
         return { collector: true, name: c.name, refresh: tok.refresh_token,
                  scopes: [].concat(c.scp || []) };
       }
-      const pilot = store(tok);
+      const pilot = pending.reviewer ? { ...store(tok, REVIEWERS), reviewer: true } : store(tok);
       if (pending.returnTo && new URL(pending.returnTo).origin === location.origin) {
         location.replace(pending.returnTo);
         return new Promise(() => {});              /* leaving the page */
@@ -130,12 +132,25 @@
       return pilot;
     },
 
-    async token(id) {
-      const p = load()[id];
+    async token(id, key = STORE) {
+      const p = load(key)[id];
       if (!p) throw new Error("not signed in");
       if (Date.now() < p.expires - 60e3) return p.access;
       const tok = await tokenRequest({ grant_type: "refresh_token", refresh_token: p.refresh });
-      return store(tok).access;
+      return store(tok, key).access;
+    },
+
+    /* scope-free logins used only by the Asset Review (who made a recommendation) */
+    reviewers() { return Object.values(load(REVIEWERS)).sort((a, b) => a.name.localeCompare(b.name)); },
+    reviewerToken(id) { return EveSSO.token(id, REVIEWERS); },
+    reviewerLogout(id) {
+      const all = load(REVIEWERS), p = all[id];
+      delete all[id];
+      save(all, REVIEWERS);
+      if (p) {
+        fetch(`${LOGIN}/v2/oauth/revoke`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ token: p.refresh, token_type_hint: "refresh_token", client_id: EveSSO.clientId }) }).catch(() => {});
+      }
     },
 
     async logout(id) {

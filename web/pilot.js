@@ -59,6 +59,7 @@ async function startPilots() {
   try {
     const p = await EveSSO.init();
     if (p && p.collector) { showCollectorToken(p); }
+    else if (p && p.reviewer) { note = `Signed in to the Asset Review as ${p.name}`; setTimeout(() => openReview(true), 0); }
     else if (p) {
       pilotState.active = p.id; note = `Signed in as ${p.name}`;
     }

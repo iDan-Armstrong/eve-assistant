@@ -16,6 +16,7 @@
     assets: () => openAssets(true),
     traffic: () => openTraffic(true),
     planner: () => openPlanner(true),
+    review: () => openReview(true),
   };
 
   btn.onclick = e => { e.stopPropagation(); show(menu.hidden); };
