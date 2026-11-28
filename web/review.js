@@ -275,15 +275,18 @@ async function rvMarket(g) {
     (n, of) => { rvEl("rvMkSum").textContent = `Searching every region: ${n} of ${of}…`; })));
   const row = o => {
     const s = state.byId.get(o.system_id) || {};
+    const st = o.location_id > 1e12
+      ? (sell.structNames.get(o.location_id) || ((market.structures || {})[o.location_id] || [])[0] || `Player structure in ${s.name || "?"}`)
+      : (stationName(o.location_id) || `Station in ${s.name || "?"}`);
     return `<tr><td class="num">${fmtPrice(o.price)}</td><td class="num">${o.volume_remain.toLocaleString()}</td>` +
-      `<td>${esc(stationName(o.location_id) || s.name || `structure ${o.location_id}`)}</td><td>${esc(s.name || "")} ${rvSec(s.sec)}</td></tr>`;
+      `<td class="rv-st" title="${esc(st)}">${esc(st)}</td><td class="rv-sy">${esc(s.name || "")} ${rvSec(s.sec)}</td></tr>`;
   };
   const top = (list, dir) => list.sort((a, b) => dir * (a.price - b.price)).slice(0, 15);
   const vol = l => l.reduce((a, o) => a + o.volume_remain, 0);
   rvEl("rvMkSum").textContent = `${sells.length} sell orders (${vol(sells).toLocaleString()} units) and ${buys.length} buy orders across the galaxy, live from CCP. ` +
     `Estimated value used in the list: ${fmtPrice(g.each)} ISK each.`;
-  rvEl("rvMk").innerHTML = `<div class="rv-mk"><div><h4>Cheapest sellers</h4><table class="h-tab"><tr><th>price</th><th>qty</th><th>station</th><th>system</th></tr>${top(sells, 1).map(row).join("")}</table></div>` +
-    `<div><h4>Best buyers</h4><table class="h-tab"><tr><th>price</th><th>qty</th><th>station</th><th>system</th></tr>${top(buys, -1).map(row).join("")}</table></div></div>` +
+  rvEl("rvMk").innerHTML = `<div class="rv-mk"><div><h4>Cheapest sellers</h4><table class="h-tab rv-mkt"><colgroup><col class="c-p"><col class="c-q"><col><col class="c-s"></colgroup><tr><th>price</th><th>qty</th><th>station</th><th>system</th></tr>${top(sells, 1).map(row).join("")}</table></div>` +
+    `<div><h4>Best buyers</h4><table class="h-tab rv-mkt"><colgroup><col class="c-p"><col class="c-q"><col><col class="c-s"></colgroup><tr><th>price</th><th>qty</th><th>station</th><th>system</th></tr>${top(buys, -1).map(row).join("")}</table></div></div>` +
     `<button class="pl-link" id="rvToFind">Open in Find item (with contracts and distances)</button>`;
   rvEl("rvToFind").onclick = () => {
     openReview(false);

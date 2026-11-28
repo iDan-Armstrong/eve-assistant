@@ -496,9 +496,14 @@
   .rv-tray #rvReviewBtn { margin-left: auto; }
   .rv-modal { position: fixed; inset: 0; z-index: 2600; background: rgba(0,0,0,.6); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
   .rv-modal[hidden] { display: none; }
-  .rv-modal-in { position: relative; background: #0d1422; border: 1px solid var(--panel-edge); border-radius: 4px; padding: 16px 20px; width: min(980px, 100%); }
+  .rv-modal-in { position: relative; background: #0d1422; border: 1px solid var(--panel-edge); border-radius: 4px; padding: 16px 20px; width: min(1280px, 100%); box-sizing: border-box; }
   #rvModalClose { position: absolute; top: 10px; right: 12px; }
-  .rv-mk { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rv-mk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .rv-mk > div { min-width: 0; }
+  .rv-mkt { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .rv-mkt th, .rv-mkt td { text-align: left; padding: 3px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rv-mkt .num, .rv-mkt th:nth-child(-n+2) { text-align: right; }
+  .rv-mkt .c-p { width: 70px; } .rv-mkt .c-q { width: 72px; } .rv-mkt .c-s { width: 120px; }
   .rv-agree { display: block; margin: 8px 0; }
   #rvNote { width: 100%; box-sizing: border-box; }
   .rv-info { cursor: context-menu; }
