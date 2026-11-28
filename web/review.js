@@ -189,7 +189,7 @@ function rvDrawItems() {
       <td>${g.multi ? `<b>Multi-Systems</b> <span class="m-meta">(${g.systems.size})</span>` : `${esc(g.location)} ${rvSec(g.sec)}`}</td>
       <td class="rv-ctl">${avail > 0 || p.action ? `<select class="rv-act">${rvActionOptions(p.action)}</select>` : '<span class="m-meta">all decided</span>'}</td>
       <td class="rv-ctl">${p.action ? `<input class="rv-qty" type="number" min="1" max="${avail}" value="${p.qty}"> <span class="m-meta">of ${avail}</span>` : ""}</td>
-      <td class="rv-ctl">${p.action === "offer" ? `<input class="rv-price" type="number" min="0" step="any" value="${p.price ?? ""}" placeholder="ISK each">` : ""}</td>
+      <td class="rv-ctl">${p.action === "offer" ? `<input class="rv-price" type="number" min="0" step="any" value="${p.price ?? ""}" placeholder="ISK each"> <span class="rv-offer-total">${rvOfferTotal(p)}</span>` : ""}</td>
     </tr>${open ? `<tr class="rv-detail"><td colspan="8">${rvDetail(g)}</td></tr>` : ""}`;
   }).join("");
   rvEl("rvRows").innerHTML = rows || `<tr><td colspan="8" class="m-meta">Nothing matches.</td></tr>`;
@@ -235,6 +235,9 @@ function rvShipList(shipId) {
   return `<table class="h-tab rv-ship"><tr><th>item</th><th>qty</th><th></th></tr>` +
     items.map(i => `<tr class="rv-info" data-key="${i.key}"><td>${esc(i.name)}</td><td>${i.qty.toLocaleString()}</td><td class="m-meta">${i.where === "fitted" ? "fitted" : i.where === "drones" ? "drone bay" : "hold"}</td></tr>`).join("") + `</table>`;
 }
+
+/* "= 9.00M total" beside an offer's price each */
+const rvOfferTotal = p => (+p.price > 0 && p.qty ? `= ${fmtPrice(+p.price * p.qty)} total` : "");
 
 function rvSetPick(key, patch) {
   const g = rv.items.find(x => x.key === key);
@@ -675,6 +678,15 @@ function wireReview() {
     if (!tr || e.target.closest("input, select")) return;
     e.preventDefault();
     rvInfo(tr.dataset.key);
+  });
+  /* keep the offer total current while typing */
+  rows.addEventListener("input", e => {
+    const tr = e.target.closest("tr.rv-row");
+    if (!tr || !(e.target.classList.contains("rv-price") || e.target.classList.contains("rv-qty"))) return;
+    const out = tr.querySelector(".rv-offer-total");
+    if (!out) return;
+    const price = +(tr.querySelector(".rv-price") || {}).value || 0, qty = +(tr.querySelector(".rv-qty") || {}).value || 0;
+    out.textContent = rvOfferTotal({ price, qty });
   });
   rows.addEventListener("change", e => {
     const tr = e.target.closest("tr.rv-row");
