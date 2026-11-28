@@ -1069,12 +1069,12 @@
 </section>
 
 <section id="review" hidden aria-label="Asset review">
-  <header class="rv-head">
+  <div class="rv-head">
     <div class="rv-title">ASSET REVIEW <span class="rv-badge" id="rvStage"></span></div>
     <div class="rv-who"><span id="rvMe"></span><select id="rvWho" hidden aria-label="Signed in as"></select>
       <button class="pl-link" id="rvLogin" hidden>Log in another character</button>
       <button id="rvClose" aria-label="Close asset review">✕</button></div>
-  </header>
+  </div>
   <div class="rv-owner" id="rvOwnerBar" hidden>
     <b>Owner</b>
     <button class="h-go" id="rvSnapBtn">Take new snapshot</button>
@@ -1084,13 +1084,13 @@
   </div>
   <div class="rv-msg" id="rvMsg" hidden></div>
   <div class="rv-main" id="rvMain" hidden>
-    <nav class="rv-tabs">
+    <div class="rv-tabs">
       <button data-rvtab="items" aria-pressed="true">Items</button>
       <button data-rvtab="mine">My submissions</button>
       <button data-rvtab="all" id="rvTabAll" hidden>All submissions</button>
       <button data-rvtab="plan" id="rvTabPlan" hidden>Clean-up plan</button>
       <span class="m-meta" id="rvSnapInfo"></span>
-    </nav>
+    </div>
     <div id="rvItems" class="rv-items">
       <div class="rv-tools">
         <input type="search" id="rvText" placeholder="Search items">
@@ -1113,8 +1113,8 @@
       </div>
     </div>
     <div id="rvSide" class="rv-side" hidden></div>
-    <footer class="rv-tray"><span id="rvTrayText"></span><button class="pl-link" id="rvClearPicks" hidden>Clear picks</button>
-      <button class="h-go" id="rvReviewBtn" disabled>Review and submit</button></footer>
+    <div class="rv-tray"><span id="rvTrayText"></span><button class="pl-link" id="rvClearPicks" hidden>Clear picks</button>
+      <button class="h-go" id="rvReviewBtn" disabled>Review and submit</button></div>
   </div>
   <div class="rv-modal" id="rvModal" hidden><div class="rv-modal-in"><button id="rvModalClose" aria-label="Close">✕</button><div id="rvModalBody"></div></div></div>
 </section>

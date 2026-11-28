@@ -14,6 +14,8 @@
 
 const RV_HEK = { station: 60005686, system: "Hek", label: "Hek VIII - Moon 12 - Boundless Creation Factory" };
 const RV_HOME_WH = "J170949";
+const RV_DELIVERY = { pickup: "they pick it up where it is", courier: "courier contract to their station", contract: "item exchange contract where it is",
+                      trade: "trade in person", other: "something else (see note)" };
 const rv = { live: null, ident: null, pw: "", st: null, snap: null, alloc: {}, items: [], actions: {}, picks: new Map(),
              open: new Set(), tab: "items", shown: 200, subs: null, mine: null, busy: false };
 const rvEl = id => document.getElementById(id);
@@ -372,7 +374,7 @@ async function rvDrawSubs(mine) {
       <table class="h-tab"><tr><th>item</th><th>qty</th><th>recommendation</th><th>offer each</th><th>note</th></tr>${s.picks.map(p =>
         `<tr><td>${esc(name(p.key))}</td><td>${p.qty.toLocaleString()}</td><td>${esc(rv.actions[p.action] || p.action)}</td>` +
         `<td>${p.price !== undefined ? fmtPrice(p.price) : ""}</td><td>${esc(p.note || "")}</td></tr>`).join("")}</table>
-      ${s.delivery ? `<div class="m-meta">Delivery: ${esc(s.delivery.where)}, ${esc(s.delivery.how)}</div>` : ""}${s.note ? `<div class="m-meta">Note: ${esc(s.note)}</div>` : ""}</div>`).join("");
+      ${s.delivery ? `<div class="m-meta">Delivery: ${esc(s.delivery.where)}: ${esc(RV_DELIVERY[s.delivery.how] || s.delivery.how)}</div>` : ""}${s.note ? `<div class="m-meta">Note: ${esc(s.note)}</div>` : ""}</div>`).join("");
     box.querySelectorAll(".rv-withdraw").forEach(b => b.onclick = async () => {
       b.disabled = true;
       try { await rvCall("withdraw", { id: b.dataset.id }); await rvLoad(); rvTab("all"); } catch (e) { b.textContent = e.message; }
@@ -504,17 +506,29 @@ function rvStationLabel(loc) {
   return `${esc(p[0])} <span class="m-meta">(${esc(p[2])} ${p[3] !== null ? (+p[3]).toFixed(1) : ""})</span>`;
 }
 
+const rvEst = k => { const t = rv.snap.types[k] || []; return t[2] || t[3] || 0; };
 function rvLegs(stations, dest, opts) {
   const owned = rvOwnedShips();
   const destSys = dest ? dest.id : null;
+  if (!stations.length) return `<p class="m-meta">Nothing to move: everything is already there.</p>`;
   return stations.sort((a, b) => b.value - a.value).map(st => {
     const pl = rv.snap.places[st.loc] || [];
     const sec = pl[3];
     const risky = sec === null || sec < 0.45 || (destSys && !bfs(pl[1], true).dist.has(destSys));
-    const ship = ReviewCore.shipFor({ m3: st.m3, value: st.value, risky, wormhole: !!opts.wormhole }, owned);
-    const mine = ship.mine.length ? ` You have: ${ship.mine.slice(0, 3).map(s => `${esc(s.name)}${s.place ? ` at ${esc(s.place)}` : ""}`).join("; ")}.` : "";
-    return `<div class="h-stop"><div class="h-stop-head"><b>Pick up</b> at ${rvStationLabel(st.loc)} · ${Math.round(st.m3).toLocaleString()} m³ · about ${rvIsk(st.value)} ISK</div>
-      <div class="rv-ship-tip"><b>Fly:</b> ${esc(ship.label)}${ship.trips > 1 ? ` (${ship.trips} trips)` : ""}. <span class="m-meta">${esc(ship.why)}.${mine}</span></div>
+    /* assembled ships are flown over, not hauled */
+    const flown = st.items.filter(i => i.where === "ship");
+    const cargo = st.items.filter(i => i.where !== "ship");
+    const m3 = cargo.reduce((a, i) => a + ((rv.snap.types[i.key] || [])[4] || 0) * i.qty, 0);
+    const value = cargo.reduce((a, i) => a + rvEst(i.key) * i.qty, 0);
+    let tip = "";
+    if (cargo.length) {
+      const ship = ReviewCore.shipFor({ m3, value, risky, wormhole: !!opts.wormhole }, owned);
+      const mine = ship.mine.length ? ` You have: ${ship.mine.slice(0, 3).map(s => `${esc(s.name)}${s.place ? ` at ${esc(s.place)}` : ""}`).join("; ")}.` : "";
+      tip += `<div class="rv-ship-tip"><b>Fly:</b> ${esc(ship.label)}${ship.trips > 1 ? ` (${ship.trips} trips)` : ""}. <span class="m-meta">${esc(ship.why)}.${mine}</span></div>`;
+    }
+    if (flown.length) tip += `<div class="rv-ship-tip"><b>Fly over yourself:</b> ${flown.map(i => esc(i.name)).join(", ")}${risky ? ` <span class="m-meta">(the route leaves highsec: go with a scout)</span>` : ""}</div>`;
+    return `<div class="h-stop"><div class="h-stop-head"><b>Pick up</b> at ${rvStationLabel(st.loc)} · ${Math.round(m3).toLocaleString()} m³ to haul · about ${rvIsk(st.value)} ISK</div>
+      ${tip}
       <table class="h-tab"><tr><th>item</th><th>qty</th><th>where</th><th>pilot</th>${opts.showBy ? "<th>suggested by</th>" : ""}</tr>${st.items.map(i =>
         `<tr><td>${esc(i.name)}</td><td>${i.qty.toLocaleString()}</td><td class="m-meta">${esc(ReviewCore.WHERE[i.where] || i.where)}</td><td class="m-meta">${esc(i.pilot)}</td>${opts.showBy ? `<td class="m-meta">${esc(i.by || "")}</td>` : ""}</tr>`).join("")}</table></div>`;
   }).join("");
@@ -532,7 +546,6 @@ async function rvPlan() {
   const hs = rvEl("rvHs").checked;
   const of = act => picks.filter(p => p.action === act);
   const name = k => (rv.snap.types[k] || [`item ${k}`])[0];
-  const est = k => { const t = rv.snap.types[k] || []; return t[2] || t[3] || 0; };
   let html = "";
 
   /* summary */
@@ -540,7 +553,7 @@ async function rvPlan() {
     Object.entries(rv.actions).map(([k, v]) => {
       const l = of(k);
       return l.length ? `<tr><td>${esc(v)}</td><td>${new Set(l.map(p => p.key)).size}</td><td>${l.reduce((a, p) => a + p.qty, 0).toLocaleString()}</td>` +
-        `<td>${rvIsk(l.reduce((a, p) => a + est(p.key) * p.qty, 0))}</td></tr>` : "";
+        `<td>${rvIsk(l.reduce((a, p) => a + rvEst(p.key) * p.qty, 0))}</td></tr>` : "";
     }).join("") + `</table>`;
 
   /* offers, by buyer */
@@ -550,12 +563,12 @@ async function rvPlan() {
     const buyers = new Map();
     for (const p of offers) { if (!buyers.has(p.by)) buyers.set(p.by, []); buyers.get(p.by).push(p); }
     for (const [buyer, list] of buyers) {
-      const total = list.reduce((a, p) => a + p.price * p.qty, 0), estT = list.reduce((a, p) => a + est(p.key) * p.qty, 0);
+      const total = list.reduce((a, p) => a + p.price * p.qty, 0), estT = list.reduce((a, p) => a + rvEst(p.key) * p.qty, 0);
       const d = list[0].delivery || {};
       html += `<div class="rv-buyer"><h4>${esc(buyer)}: ${fmtPrice(total)} ISK offered <span class="m-meta">(estimated value ${rvIsk(estT)}${estT ? `, ${Math.round(100 * total / estT)}%` : ""})</span></h4>
-        <div class="m-meta">Deliver to ${esc(d.where || "?")}, ${esc(d.how || "?")}</div>
+        <div class="m-meta">Deliver to ${esc(d.where || "?")}: ${esc(RV_DELIVERY[d.how] || d.how || "?")}</div>
         <table class="h-tab"><tr><th>item</th><th>qty</th><th>offer each</th><th>est. each</th></tr>${list.map(p =>
-          `<tr><td>${esc(name(p.key))}</td><td>${p.qty.toLocaleString()}</td><td>${fmtPrice(p.price)}</td><td class="m-meta">${fmtPrice(est(p.key))}</td></tr>`).join("")}</table>
+          `<tr><td>${esc(name(p.key))}</td><td>${p.qty.toLocaleString()}</td><td>${fmtPrice(p.price)}</td><td class="m-meta">${fmtPrice(rvEst(p.key))}</td></tr>`).join("")}</table>
         ${rvLegs(ReviewCore.byStation(rv.snap, ReviewCore.sourcePicks(rv.snap, list)), rvSysByName(d.where), {})}</div>`;
     }
   }
