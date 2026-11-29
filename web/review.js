@@ -589,9 +589,11 @@ async function rvPlan() {
   }
 
   /* market sales */
-  const sells = of("sell").filter(p => !/c$/.test(p.key));
+  /* "sell to any buyer" goes on the market list too: whoever pays best, friends included */
+  const sells = [...of("sell"), ...of("any")].filter(p => !/c$/.test(p.key));
   if (sells.length) {
-    html += `<h3>Sell on the market</h3><p class="m-meta">Pick these up, then sell along the route below${hs ? " (highsec only)" : ""}.</p>` +
+    html += `<h3>Sell on the market, or to any buyer</h3><p class="m-meta">Pick these up, then sell along the route below${hs ? " (highsec only)" : ""}.
+      Items marked "sell to any buyer" can also go to a friend or a contract if that pays more.</p>` +
       rvLegs(ReviewCore.byStation(rv.snap, ReviewCore.sourcePicks(rv.snap, sells)), origin, { showBy: true }) +
       `<div class="pl-bar"><button class="h-go" id="rvSellGo">Find the best buyers from ${esc(origin ? origin.name : "Jita")}</button></div><div id="rvSellOut"></div>`;
   }

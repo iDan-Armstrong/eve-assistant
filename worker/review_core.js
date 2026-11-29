@@ -12,6 +12,7 @@
 export const ACTIONS = {
   keep: "Keep",
   sell: "Sell on the market",
+  any: "Sell to any buyer",
   "use": "Process to use",
   tradein: "Process to trade in",
   procsell: "Process to sell",
