@@ -25,7 +25,7 @@ PLANNER_DAILY = "40"
 # "test" = only the owners get in, "open" = friends get in with the password, which is
 # the Worker secret REVIEW_PASSWORD, set in the Cloudflare dashboard, never in this file.
 REVIEW_OWNERS = "1532501641,2005781555"
-REVIEW_STAGE = "test"
+REVIEW_STAGE = "open"
 
 [[kv_namespaces]]
 binding = "SIGHTINGS"
