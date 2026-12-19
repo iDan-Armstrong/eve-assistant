@@ -1,0 +1,15 @@
+{
+ "generated": "2026-12-19T13:16:15+00:00",
+ "esi_kills": "ok, 2888 systems",
+ "esi_hour": "Sat, 19 Dec 2026 12:53:05 GMT",
+ "esi_jumps": "ok, 4861 systems",
+ "evescout": "ok, 27 signatures, 27 connections; fields: completed, completed_at, completed_by_id, completed_by_name, created_at, created_by_id, created_by_name, expires_at, id, in_region_id, in_region_name, in_signature, in_system_class, in_system_id, in_system_name, max_ship_size, out_signature, out_system_id, out_system_name, remaining_hours, signature_type, updated_at, updated_by_id, updated_by_name, wh_exits_outward, wh_type",
+ "zkill": "ok via label/ganked, 200 summaries",
+ "zkill_new": "10 new ganks, 0 ESI lookups failed",
+ "relayTraffic": "718 hours from the relay, 6 filled the weekly store",
+ "traffic": "ESI hour 2026-12-19T12: already stored, 168 hours held",
+ "ledger": "2224 ganks held, oldest 2026-11-19T13:35:11Z, 30 activity days",
+ "pvpHistory": "30 days of low/null kill history",
+ "lowsecTraffic": "687 lowsec systems, hour 2026-12-19T12 already held, 720 hours held, 6 from the relay",
+ "whActivity": "2412 wormhole systems with kills over 30 days"
+}
